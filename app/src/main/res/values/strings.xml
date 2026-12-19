@@ -1,0 +1,101 @@
+<resources>
+    <string name="app_name">AutoReply AI</string>
+    <string name="default_instruction">You are my assistant. I am busy right now. Reply politely and briefly in the same language as the sender, in Bangla or English. Do not make promises.</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_settings">Settings</string>
+    <string name="nav_log">Log</string>
+
+    <!-- Home -->
+    <string name="home_subtitle">WhatsApp &amp; WhatsApp Business</string>
+    <string name="home_status_active">Auto-reply is ON</string>
+    <string name="home_status_paused">Auto-reply is OFF</string>
+    <string name="home_status_active_detail">Listening for incoming text messages</string>
+    <string name="home_status_paused_detail">Tap the switch to resume replying</string>
+    <string name="home_status_needs_permission">Notification access required</string>
+    <string name="home_status_needs_key">Add Gemini API key in Settings</string>
+    <string name="home_notification_access_yes">Notification access granted: yes</string>
+    <string name="home_notification_access_no">Notification access granted: no</string>
+    <string name="home_open_notification_access">Open Notification Access</string>
+    <string name="home_battery_guide_button">Battery Optimization Guide</string>
+    <string name="home_battery_unrestricted">Battery optimization disabled</string>
+    <string name="home_battery_restricted">Battery may pause this app</string>
+    <string name="home_replies_today">Replies Sent</string>
+    <string name="home_errors_count">Errors</string>
+    <string name="home_cooldown_label">Cooldown</string>
+    <string name="home_delay_label">Reply Delay</string>
+    <string name="home_listening_for">Monitored Apps</string>
+    <string name="home_monitored_whatsapp">WhatsApp</string>
+    <string name="home_monitored_business">WhatsApp Business</string>
+    <string name="home_filters_title">Smart Filters Active</string>
+    <string name="home_filters_body">Group chats, photos, stickers, videos, and voice messages are automatically skipped.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_subtitle">Configure Gemini and reply timing</string>
+    <string name="settings_api_key_label">Gemini API Key</string>
+    <string name="settings_api_key_placeholder">Paste your AI Studio API key</string>
+    <string name="settings_api_key_helper">Stored locally on this device and sent over HTTPS in the request header.</string>
+    <string name="settings_model_label">Gemini Model</string>
+    <string name="settings_instruction_label">My instruction</string>
+    <string name="settings_instruction_helper">Guides tone, language (Bangla/English), and length.</string>
+    <string name="settings_reset_instruction">Reset default</string>
+    <string name="settings_delay_label">Reply delay (seconds)</string>
+    <string name="settings_delay_helper">Waits briefly before replying so it feels natural.</string>
+    <string name="settings_cooldown_label">Cooldown (minutes)</string>
+    <string name="settings_cooldown_helper">Skips the same sender if already auto-replied within this window.</string>
+    <string name="settings_save_button">Save Settings</string>
+    <string name="settings_saved_snackbar">Settings saved</string>
+    <string name="settings_test_button">Test Gemini Connection</string>
+    <string name="settings_testing">Testing…</string>
+    <string name="settings_test_success">API connected: %1$s</string>
+    <string name="settings_test_missing_key">Enter a Gemini API key first.</string>
+    <string name="settings_security_note">Your API key stays inside app storage on this device and is never hardcoded in the app.</string>
+    <string name="settings_show_key">Show API key</string>
+    <string name="settings_hide_key">Hide API key</string>
+
+    <!-- Log -->
+    <string name="log_title">Activity Log</string>
+    <string name="log_subtitle">Recent incoming messages and replies</string>
+    <string name="log_clear_button">Clear</string>
+    <string name="log_clear_dialog_title">Clear all logs?</string>
+    <string name="log_clear_dialog_body">This removes all recorded messages, replies, and error entries from this device.</string>
+    <string name="log_clear_confirm">Clear All</string>
+    <string name="log_cancel">Cancel</string>
+    <string name="log_empty_title">No replies logged yet</string>
+    <string name="log_empty_body">When AutoReply AI responds to a WhatsApp message, the conversation snippet and status will appear here.</string>
+    <string name="log_incoming_label">Incoming</string>
+    <string name="log_reply_label">AI Reply</string>
+    <string name="log_status_sent">Sent</string>
+    <string name="log_status_error">Failed</string>
+    <string name="log_status_skipped">Skipped</string>
+
+    <!-- Battery Dialog -->
+    <string name="battery_dialog_title">Keep AutoReply AI Running</string>
+    <string name="battery_dialog_intro">Android and some phone makers stop background services to save power. Disable battery optimization so auto-replies stay reliable:</string>
+    <string name="battery_dialog_step_1">Tap Open Battery Settings below and choose Unrestricted (or Don\'t optimize) for AutoReply AI.</string>
+    <string name="battery_dialog_step_2">On Samsung, Xiaomi, OnePlus, or Oppo, also enable Auto-start / Allow background activity in App Info.</string>
+    <string name="battery_dialog_step_3">Lock AutoReply AI in your recent apps screen if your device clears background apps aggressively.</string>
+    <string name="battery_dialog_open_settings">Open Battery Settings</string>
+    <string name="battery_dialog_request_direct">Request Unrestricted</string>
+    <string name="battery_dialog_dismiss">Got it</string>
+
+    <!-- Notification Channel & Service -->
+    <string name="notification_channel_name">AutoReply AI Service</string>
+    <string name="notification_channel_description">Keeps the WhatsApp AI auto-reply listener active in the background.</string>
+    <string name="notification_title_running">AutoReply AI is active</string>
+    <string name="notification_text_running">Listening for WhatsApp text messages…</string>
+    <string name="notification_text_paused">Paused — tap to open AutoReply AI</string>
+    <string name="notification_action_pause">Turn Off</string>
+    <string name="notification_listener_label">AutoReply AI</string>
+    <string name="cd_toggle_autoreply">Toggle auto-reply</string>
+    <string name="cd_empty_illustration">Floating chat bubbles representing incoming and automated replies</string>
+    <string name="cd_app_logo">AutoReply AI emblem</string>
+    <string name="error_no_internet">No internet connection</string>
+    <string name="error_missing_api_key">Gemini API key is missing</string>
+    <string name="error_api_failed">Gemini API error</string>
+    <string name="error_reply_failed">Could not send inline reply</string>
+    <string name="notification_permission_button">Allow Service Notification</string>
+    <string name="notification_permission_note">Android 13+ uses this to show the persistent running indicator.</string>
+</resources>
