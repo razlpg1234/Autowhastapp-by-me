@@ -35,7 +35,6 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.FilterAlt
 import androidx.compose.material.icons.rounded.HourglassTop
-import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.PowerSettingsNew
@@ -72,7 +71,6 @@ import com.example.ui.components.ObsidianCard
 import com.example.ui.components.StatTile
 import com.example.ui.components.StatusDot
 import com.example.ui.theme.GlowAmber
-import com.example.ui.theme.GlowCyan
 import com.example.ui.theme.GlowEmerald
 import com.example.ui.theme.WhatsAppBusinessTeal
 import com.example.ui.theme.WhatsAppGreen
@@ -85,19 +83,16 @@ fun HomeScreen(
     onOpenNotificationAccess: () -> Unit,
     onOpenBatteryGuide: () -> Unit,
     onRequestNotificationPermission: () -> Unit,
-    onNavigateToSettings: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val isEnabled = uiState.settings.isEnabled
     val hasAccess = uiState.systemStatus.hasNotificationAccess
-    val hasApiKey = uiState.settings.geminiApiKey.isNotBlank()
     val isBatteryOk = uiState.systemStatus.isBatteryUnrestricted
-    val isActivelyReady = isEnabled && hasAccess && hasApiKey
+    val isActivelyReady = isEnabled && hasAccess
 
     val glowColor = when {
         isActivelyReady -> GlowEmerald
         isEnabled && !hasAccess -> GlowAmber
-        isEnabled && !hasApiKey -> GlowCyan
         else -> Color.Transparent
     }
 
@@ -134,7 +129,6 @@ fun HomeScreen(
                 MasterToggleCard(
                     isEnabled = isEnabled,
                     hasNotificationAccess = hasAccess,
-                    hasApiKey = hasApiKey,
                     onToggle = onToggleEnabled
                 )
             }
@@ -144,12 +138,6 @@ fun HomeScreen(
                     hasAccess = hasAccess,
                     onOpenSettings = onOpenNotificationAccess
                 )
-            }
-
-            if (isEnabled && !hasApiKey) {
-                item {
-                    MissingApiKeyBanner(onOpenSettings = onNavigateToSettings)
-                }
             }
 
             if (!uiState.systemStatus.hasPostNotificationsPermission) {
@@ -310,7 +298,6 @@ private fun HomeBrandHeader(isLive: Boolean) {
 private fun MasterToggleCard(
     isEnabled: Boolean,
     hasNotificationAccess: Boolean,
-    hasApiKey: Boolean,
     onToggle: (Boolean) -> Unit
 ) {
     val infiniteTransition = rememberInfiniteTransition(label = "pulse")
@@ -346,7 +333,6 @@ private fun MasterToggleCard(
     val detailText = when {
         !isEnabled -> stringResource(R.string.home_status_paused_detail)
         !hasNotificationAccess -> stringResource(R.string.home_status_needs_permission)
-        !hasApiKey -> stringResource(R.string.home_status_needs_key)
         else -> stringResource(R.string.home_status_active_detail)
     }
 
@@ -422,7 +408,7 @@ private fun MasterToggleCard(
             Text(
                 text = detailText,
                 style = MaterialTheme.typography.bodyMedium,
-                color = if (isEnabled && (!hasNotificationAccess || !hasApiKey)) {
+                color = if (isEnabled && !hasNotificationAccess) {
                     MaterialTheme.colorScheme.tertiary
                 } else {
                     MaterialTheme.colorScheme.onSurfaceVariant
@@ -553,50 +539,6 @@ private fun NotificationAccessCard(
                     imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
                     contentDescription = null,
                     modifier = Modifier.size(18.dp)
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun MissingApiKeyBanner(onOpenSettings: () -> Unit) {
-    ObsidianCard(
-        containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f),
-        borderColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.45f)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                modifier = Modifier.weight(1f)
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Key,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.secondary,
-                    modifier = Modifier.size(22.dp)
-                )
-                Text(
-                    text = stringResource(R.string.home_status_needs_key),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-            OutlinedButton(
-                onClick = onOpenSettings,
-                modifier = Modifier
-                    .height(48.dp)
-                    .testTag("go_to_settings_key_button"),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.6f))
-            ) {
-                Text(
-                    text = stringResource(R.string.nav_settings),
-                    color = MaterialTheme.colorScheme.secondary
                 )
             }
         }
