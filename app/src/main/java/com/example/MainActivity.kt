@@ -58,14 +58,11 @@ import com.example.ui.screens.SettingsScreen
 import com.example.ui.theme.AutoReplyTheme
 import com.example.ui.viewmodel.MainViewModel
 import com.example.util.SystemUtils
-import com.example.util.configureAppCheck
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Configure Firebase App Check with launch intent before any UI, ViewModels, or AI calls
-        configureAppCheck(this, intent)
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(Color.Transparent.toArgb()),
             navigationBarStyle = SystemBarStyle.dark(Color.Transparent.toArgb())
@@ -248,6 +245,9 @@ private fun AutoReplyRootApp(app: AutoReplyApp) {
                                         Manifest.permission.POST_NOTIFICATIONS
                                     )
                                 }
+                            },
+                            onNavigateToSettings = {
+                                navigateTo(AppDestination.SETTINGS)
                             }
                         )
                     }
@@ -256,8 +256,9 @@ private fun AutoReplyRootApp(app: AutoReplyApp) {
                         SettingsScreen(
                             settings = uiState.settings,
                             testConnectionState = testConnectionState,
-                            onSave = { model, instruction, delaySec, cooldownMin ->
+                            onSave = { apiKey, model, instruction, delaySec, cooldownMin ->
                                 viewModel.saveSettings(
+                                    apiKey = apiKey,
                                     model = model,
                                     instruction = instruction,
                                     replyDelaySeconds = delaySec,
@@ -268,8 +269,8 @@ private fun AutoReplyRootApp(app: AutoReplyApp) {
                                     }
                                 }
                             },
-                            onTestConnection = { model, instruction ->
-                                viewModel.testGeminiConnection(model, instruction)
+                            onTestConnection = { apiKey, model, instruction ->
+                                viewModel.testGeminiConnection(apiKey, model, instruction)
                             },
                             onResetTestState = {
                                 viewModel.resetTestConnectionState()

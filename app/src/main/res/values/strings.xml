@@ -34,8 +34,9 @@
     <!-- Settings -->
     <string name="settings_title">Settings</string>
     <string name="settings_subtitle">Configure Gemini and reply timing</string>
-    <string name="settings_ai_connected_title">Gemini AI Connected</string>
-    <string name="settings_ai_connected_body">Powered by Firebase AI Logic with App Check protection. No API key needed.</string>
+    <string name="settings_api_key_label">Gemini API Key</string>
+    <string name="settings_api_key_placeholder">Paste your AI Studio API key</string>
+    <string name="settings_api_key_helper">Stored locally on this device and sent over HTTPS in the request header.</string>
     <string name="settings_model_label">Gemini Model</string>
     <string name="settings_instruction_label">My instruction</string>
     <string name="settings_instruction_helper">Guides tone, language (Bangla/English), and length.</string>
@@ -48,7 +49,9 @@
     <string name="settings_saved_snackbar">Settings saved</string>
     <string name="settings_test_button">Test Gemini Connection</string>
     <string name="settings_testing">Testing…</string>
-    <string name="settings_test_success">AI reply: %1$s</string>
+    <string name="settings_test_success">API connected: %1$s</string>
+    <string name="settings_show_key">Show API key</string>
+    <string name="settings_hide_key">Hide API key</string>
 
     <!-- Log -->
     <string name="log_title">Activity Log</string>

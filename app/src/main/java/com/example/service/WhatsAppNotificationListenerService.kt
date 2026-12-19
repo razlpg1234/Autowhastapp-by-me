@@ -100,6 +100,16 @@ class WhatsAppNotificationListenerService : NotificationListenerService() {
                     return@launch
                 }
 
+                if (settings.geminiApiKey.isBlank()) {
+                    logRepo.logError(
+                        senderName = parsed.sender,
+                        packageName = parsed.packageName,
+                        incomingMessage = parsed.message,
+                        errorMessage = "Gemini API key is missing. Add it in Settings."
+                    )
+                    return@launch
+                }
+
                 // Optional natural reply delay before calling Gemini and replying
                 if (settings.replyDelaySeconds > 0) {
                     delay(settings.replyDelaySeconds * 1_000L)
@@ -111,6 +121,7 @@ class WhatsAppNotificationListenerService : NotificationListenerService() {
 
                 when (
                     val result = geminiClient.generateReply(
+                        apiKey = settings.geminiApiKey,
                         model = settings.geminiModel,
                         instruction = settings.customInstruction,
                         senderName = parsed.sender,

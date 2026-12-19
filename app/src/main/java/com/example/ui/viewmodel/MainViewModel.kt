@@ -108,6 +108,7 @@ class MainViewModel(
     }
 
     fun saveSettings(
+        apiKey: String,
         model: String,
         instruction: String,
         replyDelaySeconds: Int,
@@ -116,6 +117,7 @@ class MainViewModel(
     ) {
         viewModelScope.launch {
             settingsRepository.saveSettings(
+                apiKey = apiKey,
                 model = model,
                 instruction = instruction,
                 replyDelaySeconds = replyDelaySeconds,
@@ -126,13 +128,21 @@ class MainViewModel(
     }
 
     fun testGeminiConnection(
+        apiKey: String,
         model: String,
         instruction: String
     ) {
         viewModelScope.launch {
+            val cleanKey = apiKey.trim()
+            if (cleanKey.isEmpty()) {
+                _testConnectionState.value =
+                    TestConnectionState.Error("Enter a Gemini API key first.")
+                return@launch
+            }
             _testConnectionState.value = TestConnectionState.Loading
             when (
                 val result = geminiClient.generateReply(
+                    apiKey = cleanKey,
                     model = model,
                     instruction = instruction.ifBlank { AppSettings.DEFAULT_INSTRUCTION },
                     senderName = "Test Contact",

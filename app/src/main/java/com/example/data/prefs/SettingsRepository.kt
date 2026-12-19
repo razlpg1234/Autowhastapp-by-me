@@ -24,6 +24,7 @@ class SettingsRepository(private val context: Context) {
 
     private object Keys {
         val IS_ENABLED = booleanPreferencesKey("is_enabled")
+        val GEMINI_API_KEY = stringPreferencesKey("gemini_api_key")
         val GEMINI_MODEL = stringPreferencesKey("gemini_model")
         val CUSTOM_INSTRUCTION = stringPreferencesKey("custom_instruction")
         val REPLY_DELAY_SECONDS = intPreferencesKey("reply_delay_seconds")
@@ -39,13 +40,12 @@ class SettingsRepository(private val context: Context) {
             }
         }
         .map { prefs ->
-            val savedModel = prefs[Keys.GEMINI_MODEL]
-            val resolvedModel = savedModel
-                ?.takeIf { it in AppSettings.AVAILABLE_MODELS }
-                ?: AppSettings.DEFAULT_MODEL
             AppSettings(
                 isEnabled = prefs[Keys.IS_ENABLED] ?: false,
-                geminiModel = resolvedModel,
+                geminiApiKey = prefs[Keys.GEMINI_API_KEY] ?: "",
+                geminiModel = prefs[Keys.GEMINI_MODEL]
+                    ?.takeIf { it.isNotBlank() }
+                    ?: AppSettings.DEFAULT_MODEL,
                 customInstruction = prefs[Keys.CUSTOM_INSTRUCTION]
                     ?.takeIf { it.isNotBlank() }
                     ?: AppSettings.DEFAULT_INSTRUCTION,
@@ -65,16 +65,15 @@ class SettingsRepository(private val context: Context) {
     }
 
     suspend fun saveSettings(
+        apiKey: String,
         model: String,
         instruction: String,
         replyDelaySeconds: Int,
         cooldownMinutes: Int
     ) {
-        val resolvedModel = model.trim()
-            .takeIf { it in AppSettings.AVAILABLE_MODELS }
-            ?: AppSettings.DEFAULT_MODEL
         context.settingsDataStore.edit { prefs ->
-            prefs[Keys.GEMINI_MODEL] = resolvedModel
+            prefs[Keys.GEMINI_API_KEY] = apiKey.trim()
+            prefs[Keys.GEMINI_MODEL] = model.trim().ifBlank { AppSettings.DEFAULT_MODEL }
             prefs[Keys.CUSTOM_INSTRUCTION] =
                 instruction.trim().ifBlank { AppSettings.DEFAULT_INSTRUCTION }
             prefs[Keys.REPLY_DELAY_SECONDS] = replyDelaySeconds.coerceIn(0, 30)

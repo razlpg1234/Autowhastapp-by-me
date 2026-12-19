@@ -2,7 +2,6 @@ package com.example.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,21 +19,26 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.HourglassTop
+import androidx.compose.material.icons.rounded.Key
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material.icons.rounded.Timer
-import androidx.compose.material.icons.rounded.VerifiedUser
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -53,13 +57,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.model.AppSettings
 import com.example.ui.components.ObsidianCard
+import com.example.ui.theme.MonoFontFamily
 import com.example.ui.viewmodel.TestConnectionState
 import kotlin.math.roundToInt
 
@@ -67,11 +74,12 @@ import kotlin.math.roundToInt
 fun SettingsScreen(
     settings: AppSettings,
     testConnectionState: TestConnectionState,
-    onSave: (model: String, instruction: String, delaySec: Int, cooldownMin: Int) -> Unit,
-    onTestConnection: (model: String, instruction: String) -> Unit,
+    onSave: (apiKey: String, model: String, instruction: String, delaySec: Int, cooldownMin: Int) -> Unit,
+    onTestConnection: (apiKey: String, model: String, instruction: String) -> Unit,
     onResetTestState: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var apiKey by remember(settings.geminiApiKey) { mutableStateOf(settings.geminiApiKey) }
     var selectedModel by remember(settings.geminiModel) { mutableStateOf(settings.geminiModel) }
     var instruction by remember(settings.customInstruction) {
         mutableStateOf(settings.customInstruction)
@@ -82,8 +90,9 @@ fun SettingsScreen(
     var cooldownMinutes by remember(settings.cooldownMinutes) {
         mutableIntStateOf(settings.cooldownMinutes)
     }
+    var keyVisible by remember { mutableStateOf(false) }
 
-    LaunchedEffect(selectedModel) {
+    LaunchedEffect(apiKey, selectedModel) {
         if (testConnectionState !is TestConnectionState.Idle &&
             testConnectionState !is TestConnectionState.Loading
         ) {
@@ -129,44 +138,97 @@ fun SettingsScreen(
                 }
             }
 
-            // Firebase AI Logic Connection & Model Card
+            // Gemini API Key Card
             item {
-                ObsidianCard(
-                    borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
-                ) {
+                ObsidianCard {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(42.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(MaterialTheme.colorScheme.primaryContainer),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.VerifiedUser,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(22.dp)
-                            )
-                        }
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(R.string.settings_ai_connected_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = stringResource(R.string.settings_ai_connected_body),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
+                        Icon(
+                            imageVector = Icons.Rounded.Key,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.secondary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Text(
+                            text = stringResource(R.string.settings_api_key_label),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
                     }
 
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    OutlinedTextField(
+                        value = apiKey,
+                        onValueChange = { apiKey = it },
+                        placeholder = {
+                            Text(
+                                text = stringResource(R.string.settings_api_key_placeholder),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                            )
+                        },
+                        singleLine = true,
+                        textStyle = MaterialTheme.typography.bodyMedium.copy(
+                            fontFamily = MonoFontFamily
+                        ),
+                        visualTransformation = if (keyVisible) {
+                            VisualTransformation.None
+                        } else {
+                            PasswordVisualTransformation()
+                        },
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Password,
+                            autoCorrectEnabled = false
+                        ),
+                        trailingIcon = {
+                            IconButton(
+                                onClick = { keyVisible = !keyVisible },
+                                modifier = Modifier.testTag("toggle_api_key_visibility")
+                            ) {
+                                Icon(
+                                    imageVector = if (keyVisible) {
+                                        Icons.Rounded.VisibilityOff
+                                    } else {
+                                        Icons.Rounded.Visibility
+                                    },
+                                    contentDescription = if (keyVisible) {
+                                        stringResource(R.string.settings_hide_key)
+                                    } else {
+                                        stringResource(R.string.settings_show_key)
+                                    },
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        },
+                        shape = RoundedCornerShape(14.dp),
+                        colors = fieldColors,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("api_key_input")
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Lock,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Text(
+                            text = stringResource(R.string.settings_api_key_helper),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(14.dp))
 
                     Text(
                         text = stringResource(R.string.settings_model_label),
@@ -213,7 +275,7 @@ fun SettingsScreen(
                     Spacer(modifier = Modifier.height(12.dp))
 
                     OutlinedButton(
-                        onClick = { onTestConnection(selectedModel, instruction) },
+                        onClick = { onTestConnection(apiKey, selectedModel, instruction) },
                         enabled = testConnectionState !is TestConnectionState.Loading,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -484,7 +546,7 @@ fun SettingsScreen(
             item {
                 Button(
                     onClick = {
-                        onSave(selectedModel, instruction, delaySeconds, cooldownMinutes)
+                        onSave(apiKey, selectedModel, instruction, delaySeconds, cooldownMinutes)
                     },
                     modifier = Modifier
                         .fillMaxWidth()
