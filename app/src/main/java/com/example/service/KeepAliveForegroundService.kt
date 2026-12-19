@@ -112,8 +112,8 @@ class KeepAliveForegroundService : Service() {
 
     companion object {
         const val NOTIFICATION_ID = 4102
-        const val ACTION_START = "com.example.action.START_KEEP_ALIVE"
-        const val ACTION_STOP = "com.example.action.STOP_KEEP_ALIVE"
+        const val ACTION_START = "com.razlpg.autoreply.action.START_KEEP_ALIVE"
+        const val ACTION_STOP = "com.razlpg.autoreply.action.STOP_KEEP_ALIVE"
 
         fun start(context: Context) {
             val intent = Intent(context, KeepAliveForegroundService::class.java).apply {

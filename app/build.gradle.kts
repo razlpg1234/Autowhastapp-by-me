@@ -10,13 +10,17 @@ android {
   compileSdk { version = release(37) { minorApiLevel = 0 } }
 
   defaultConfig {
-    applicationId = "com.aistudio.autoreplyai.kxvrqm"
+    applicationId = "com.razlpg.autoreply"
     minSdk = 24
-    targetSdk = 37
+    targetSdk = 34
     versionCode = 1
     versionName = "1.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+    ndk {
+      abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+    }
   }
 
   // Do not remove or modify these signingConfigs. They are necessary for building, installing,
@@ -42,6 +46,7 @@ android {
     }
     debug {
       // Uses the default Android debug keystore so CI builds work without a custom keystore file.
+      signingConfig = signingConfigs.getByName("debug")
     }
   }
   compileOptions {
